@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soulprint — A Portrait of Who You Are</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: #0d0b14; overflow-x: hidden; font-family: 'EB Garamond', serif; }
+body {
+  background: radial-gradient(ellipse at 25% 15%, rgba(124,92,191,0.13) 0%, transparent 55%),
+              radial-gradient(ellipse at 75% 85%, rgba(201,169,110,0.09) 0%, transparent 55%),
+              #0d0b14;
+}
+#particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.particle { position: absolute; border-radius: 50%; background: radial-gradient(circle, #c9a96e, #7c5cbf); animation: floatP linear infinite alternate; }
+@keyframes floatP {
+  from { transform: translateY(0) translateX(0); opacity: 0.06; }
+  to   { transform: translateY(-22px) translateX(12px); opacity: 0.18; }
+}
+.screen {
+  position: relative; z-index: 1; min-height: 100vh;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 24px; animation: fadeUp 0.8s ease forwards;
+}
+.screen.active { display: flex; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+
+/* LANDING */
+#landing { text-align: center; }
+.orb {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(201,169,110,0.65), rgba(124,92,191,0.45), rgba(13,11,20,0.85));
+  box-shadow: 0 0 60px rgba(124,92,191,0.3), 0 0 120px rgba(201,169,110,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; color: #c9a96e; margin: 0 auto 40px; animation: pulseOrb 3s infinite;
+}
+@keyframes pulseOrb {
+  0%,100% { box-shadow: 0 0 0 0 rgba(201,169,110,0.3), 0 0 60px rgba(124,92,191,0.3); }
+  50%      { box-shadow: 0 0 0 18px rgba(201,169,110,0), 0 0 80px rgba(124,92,191,0.4); }
+}
+.eyebrow { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.4em; color:#c9a96e; text-transform:uppercase; margin-bottom:18px; opacity:0.8; }
+.logo {
+  font-family:'Cinzel',serif; font-size:clamp(54px,14vw,92px); font-weight:400;
+  background: linear-gradient(135deg,#e8d5a3 0%,#c9a96e 40%,#a07ae0 80%,#7c5cbf 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  letter-spacing:0.04em; line-height:1; margin-bottom:28px;
+  animation:shimmer 6s linear infinite; background-size:200% auto;
+}
+@keyframes shimmer { from{background-position:0% center;} to{background-position:200% center;} }
+.tagline { font-size:clamp(17px,3.5vw,22px); color:rgba(240,235,225,0.6); max-width:460px; line-height:1.8; margin-bottom:14px; }
+.sub-tagline { font-style:italic; font-size:15px; color:rgba(201,169,110,0.5); margin-bottom:40px; }
+
+.tier-cards { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin-bottom:44px; max-width:700px; }
+.tier-card {
+  border:1px solid rgba(201,169,110,0.2); border-radius:14px;
+  padding:20px 22px; width:190px; text-align:left;
+  background:rgba(255,255,255,0.02); backdrop-filter:blur(10px);
+}
+.tier-card.highlight { border-color:rgba(201,169,110,0.5); background:rgba(201,169,110,0.06); }
+.tier-name { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.25em; color:#c9a96e; text-transform:uppercase; margin-bottom:8px; }
+.tier-price { font-family:'Cinzel',serif; font-size:26px; color:rgba(240,235,225,0.9); margin-bottom:8px; }
+.tier-desc { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.6; }
+
+.btn-primary {
+  background:linear-gradient(135deg,rgba(201,169,110,0.18),rgba(124,92,191,0.18));
+  border:1px solid rgba(201,169,110,0.45); color:#e8d5a3;
+  padding:18px 52px; border-radius:50px; font-family:'Cinzel',serif;
+  font-size:12px; letter-spacing:0.25em; cursor:pointer; transition:all 0.35s ease;
+  backdrop-filter:blur(10px); text-transform:uppercase;
+}
+.btn-primary:hover { background:linear-gradient(135deg,rgba(201,169,110,0.28),rgba(124,92,191,0.28)); box-shadow:0 0 40px rgba(201,169,110,0.2); }
+.meta { font-size:13px; color:rgba(255,255,255,0.18); margin-top:20px; }
+
+/* QUESTIONS */
+.progress-bar { display:flex; gap:9px; justify-content:center; margin-bottom:34px; }
+.prog-dot { height:7px; border-radius:4px; background:rgba(255,255,255,0.1); transition:all 0.4s ease; }
+.prog-dot.done { background:linear-gradient(90deg,#c9a96e,#7c5cbf); width:7px; }
+.prog-dot.active { background:linear-gradient(90deg,#e8c97e,#a07ae0); width:26px; box-shadow:0 0 10px rgba(200,170,120,0.5); }
+.prog-dot.pending { width:7px; }
+.q-counter { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.3em; color:rgba(201,169,110,0.5); text-align:center; margin-bottom:40px; text-transform:uppercase; }
+.q-card {
+  background:rgba(255,255,255,0.025); border:1px solid rgba(201,169,110,0.15); border-radius:20px;
+  padding:40px 36px; max-width:600px; width:100%;
+  backdrop-filter:blur(20px); box-shadow:0 20px 60px rgba(0,0,0,0.4); margin-bottom:20px;
+}
+.q-text { font-size:clamp(19px,4vw,25px); font-weight:400; color:rgba(240,235,225,0.95); line-height:1.55; margin-bottom:28px; }
+.q-divider { border:none; border-bottom:1px solid rgba(201,169,110,0.2); margin-bottom:0; }
+#answerBox {
+  width:100%; min-height:110px; background:transparent; border:none; outline:none; resize:none;
+  color:rgba(240,235,225,0.9); font-family:'EB Garamond',serif; font-size:18px; line-height:1.7;
+  caret-color:#c9a96e; padding-top:14px;
+}
+#answerBox::placeholder { color:rgba(201,169,110,0.28); font-style:italic; }
+.q-actions { display:flex; justify-content:space-between; align-items:center; max-width:600px; width:100%; }
+.btn-back { background:transparent; border:none; color:rgba(201,169,110,0.4); font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.2em; cursor:pointer; padding:10px 0; transition:color 0.2s; }
+.btn-back:hover { color:rgba(201,169,110,0.7); }
+.btn-back.hidden { visibility:hidden; }
+.btn-next { background:rgba(255,255,255,0.05); border:none; color:rgba(255,255,255,0.2); padding:14px 34px; border-radius:40px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.2em; cursor:not-allowed; transition:all 0.3s ease; }
+.btn-next.ready { background:linear-gradient(135deg,#c9a96e,#7c5cbf); color:#0d0b14; cursor:pointer; font-weight:600; }
+.hint { font-size:12px; font-style:italic; color:rgba(255,255,255,0.13); margin-top:18px; text-align:center; }
+#errorMsg { color:#e07a7a; font-size:14px; text-align:center; margin-top:10px; display:none; }
+
+/* GENERATING */
+#generating { text-align:center; }
+.gen-orb { width:80px; height:80px; border-radius:50%; background:radial-gradient(circle,rgba(201,169,110,0.4),rgba(124,92,191,0.3)); display:flex; align-items:center; justify-content:center; font-size:26px; color:#c9a96e; margin:0 auto 38px; animation:pulseOrb 2s infinite; }
+.gen-text { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.32em; color:#c9a96e; text-transform:uppercase; animation:breathe 2.2s ease-in-out infinite; }
+@keyframes breathe { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+/* FREE RESULT */
+#freeResult { justify-content:flex-start; padding:60px 24px 80px; }
+.result-inner { max-width:660px; width:100%; }
+.result-header { text-align:center; margin-bottom:44px; }
+.result-rule { width:60px; height:1px; background:linear-gradient(90deg,transparent,#c9a96e,transparent); margin:0 auto 22px; }
+.result-eyebrow { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.35em; color:#c9a96e; text-transform:uppercase; }
+.result-card { background:rgba(255,255,255,0.025); border:1px solid rgba(201,169,110,0.18); border-radius:18px; padding:44px 40px; position:relative; backdrop-filter:blur(10px); margin-bottom:36px; }
+.result-card::before { content:''; position:absolute; top:14px; left:14px; width:22px; height:22px; border-top:1px solid rgba(201,169,110,0.4); border-left:1px solid rgba(201,169,110,0.4); }
+.result-card::after { content:''; position:absolute; bottom:14px; right:14px; width:22px; height:22px; border-bottom:1px solid rgba(201,169,110,0.4); border-right:1px solid rgba(201,169,110,0.4); }
+.section-label { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.3em; color:#c9a96e; text-transform:uppercase; opacity:0.75; margin-top:32px; margin-bottom:12px; }
+.section-label:first-child { margin-top:0; }
+.section-body { font-size:17px; line-height:1.88; color:rgba(240,235,225,0.88); margin-bottom:10px; }
+.section-body.italic { font-style:italic; }
+
+/* PAYWALL */
+.paywall {
+  background: linear-gradient(135deg, rgba(201,169,110,0.08), rgba(124,92,191,0.08));
+  border: 1px solid rgba(201,169,110,0.35);
+  border-radius: 20px; padding: 44px 36px; text-align: center;
+  margin-top: 8px; position: relative; overflow: hidden;
+}
+.paywall::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+}
+.paywall-badge { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.35em; color:#c9a96e; text-transform:uppercase; margin-bottom:18px; opacity:0.7; }
+.paywall-title { font-family:'Cinzel',serif; font-size:clamp(22px,5vw,30px); color:rgba(240,235,225,0.95); margin-bottom:18px; line-height:1.3; }
+.paywall-desc { font-size:16px; color:rgba(255,255,255,0.55); line-height:1.75; margin-bottom:28px; max-width:440px; margin-left:auto; margin-right:auto; }
+.trilogy-items { display:flex; flex-direction:column; gap:12px; margin-bottom:32px; text-align:left; max-width:380px; margin-left:auto; margin-right:auto; }
+.trilogy-item { display:flex; gap:14px; align-items:flex-start; }
+.trilogy-dot { width:28px; height:28px; border-radius:50%; border:1px solid rgba(201,169,110,0.4); display:flex; align-items:center; justify-content:center; font-size:11px; color:#c9a96e; flex-shrink:0; margin-top:2px; }
+.trilogy-text strong { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.15em; color:rgba(240,235,225,0.9); display:block; margin-bottom:3px; text-transform:uppercase; }
+.trilogy-text span { font-size:14px; color:rgba(255,255,255,0.45); line-height:1.5; }
+.paywall-price { font-family:'Cinzel',serif; font-size:36px; color:#c9a96e; margin-bottom:6px; }
+.paywall-orig { font-size:14px; color:rgba(255,255,255,0.3); text-decoration:line-through; margin-bottom:24px; }
+.btn-unlock {
+  background:linear-gradient(135deg,#c9a96e,#7c5cbf); border:none; color:#0d0b14;
+  padding:18px 48px; border-radius:50px; font-family:'Cinzel',serif;
+  font-size:12px; letter-spacing:0.25em; cursor:pointer; font-weight:600;
+  text-decoration:none; display:inline-block; transition:opacity 0.2s;
+  text-transform:uppercase; margin-bottom:14px;
+}
+.btn-unlock:hover { opacity:0.88; }
+.paywall-note { font-size:12px; color:rgba(255,255,255,0.2); font-style:italic; }
+
+/* TRILOGY RESULT */
+#trilogyResult { justify-content:flex-start; padding:60px 24px 80px; }
+.trilogy-header { text-align:center; margin-bottom:56px; }
+.trilogy-logo { font-family:'Cinzel',serif; font-size:clamp(36px,8vw,52px); color:#c9a96e; margin-bottom:10px; letter-spacing:0.05em; }
+.trilogy-sub { font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.35em; color:rgba(201,169,110,0.5); text-transform:uppercase; }
+
+.trilogy-section { margin-bottom:48px; }
+.trilogy-section-header {
+  display:flex; align-items:center; gap:16px; margin-bottom:24px;
+  padding-bottom:16px; border-bottom:1px solid rgba(201,169,110,0.15);
+}
+.trilogy-number { font-family:'Cinzel',serif; font-size:32px; color:rgba(201,169,110,0.3); line-height:1; }
+.trilogy-section-title { font-family:'Cinzel',serif; font-size:clamp(16px,3vw,20px); color:#c9a96e; letter-spacing:0.1em; }
+.trilogy-section-sub { font-size:13px; color:rgba(255,255,255,0.3); margin-top:3px; font-style:italic; }
+
+/* shadow section distinct styling */
+.shadow-card { border-color:rgba(124,92,191,0.3); background:rgba(124,92,191,0.04); }
+.shadow-card .section-label { color:#a07ae0; }
+.becoming-card { border-color:rgba(201,169,110,0.35); background:rgba(201,169,110,0.04); }
+
+.seal { text-align:center; margin:32px 0; }
+.seal-ring { display:inline-flex; align-items:center; justify-content:center; width:78px; height:78px; border-radius:50%; border:1px solid rgba(201,169,110,0.3); font-size:28px; color:#c9a96e; box-shadow:0 0 30px rgba(201,169,110,0.1); }
+.seal-text { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.3em; color:rgba(201,169,110,0.45); margin-top:12px; text-transform:uppercase; }
+.result-actions { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:40px; }
+.btn-ghost { background:transparent; border:1px solid rgba(201,169,110,0.4); color:#c9a96e; padding:14px 28px; border-radius:40px; font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.2em; cursor:pointer; transition:all 0.3s ease; text-transform:uppercase; }
+.btn-ghost:hover { background:rgba(201,169,110,0.08); }
+
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(201,169,110,0.2); border-radius:2px; }
+
+@media(max-width:480px) {
+  .q-card { padding:28px 22px; }
+  .result-card { padding:32px 22px; }
+  .paywall { padding:32px 20px; }
+  .tier-cards { flex-direction:column; align-items:center; }
+  .tier-card { width:100%; max-width:300px; }
+}
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- LANDING -->
+<div id="landing" class="screen active">
+  <div class="orb">✦</div>
+  <p class="eyebrow">A Portrait of Who You Are</p>
+  <h1 class="logo">Soulprint</h1>
+  <p class="tagline">Nine unexpected questions. One document that finally tells you who you are.</p>
+  <p class="sub-tagline">Written like poetry. True like a mirror.</p>
+
+  <div class="tier-cards">
+    <div class="tier-card">
+      <p class="tier-name">Free</p>
+      <p class="tier-price">$0</p>
+      <p class="tier-desc">Your Core Soulprint — who you are at your foundation</p>
+    </div>
+    <div class="tier-card highlight">
+      <p class="tier-name">✦ The Trilogy</p>
+      <p class="tier-price">$77</p>
+      <p class="tier-desc">Core + Shadow Self + Who You're Becoming. All three portraits.</p>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startQuestions()">Begin Your Free Soulprint</button>
+  <p class="meta">9 questions · 5 minutes · no email required</p>
+</div>
+
+<!-- QUESTIONS -->
+<div id="questions" class="screen">
+  <div class="progress-bar" id="progressBar"></div>
+  <p class="q-counter" id="qCounter">Question 1 of 9</p>
+  <div class="q-card">
+    <p class="q-text" id="qText"></p>
+    <hr class="q-divider">
+    <textarea id="answerBox" rows="5" placeholder=""></textarea>
+  </div>
+  <div class="q-actions">
+    <button class="btn-back hidden" id="btnBack" onclick="goBack()">← Back</button>
+    <button class="btn-next" id="btnNext" onclick="goNext()">Continue →</button>
+  </div>
+  <p id="errorMsg" style="color:#e07a7a;font-size:14px;text-align:center;margin-top:10px;display:none;">Something went still. Please try again.</p>
+  <p class="hint">The more honest, the more powerful</p>
+</div>
+
+<!-- GENERATING -->
+<div id="generating" class="screen">
+  <div class="gen-orb">✦</div>
+  <p class="gen-text" id="genText">Reading your words...</p>
+</div>
+
+<!-- FREE RESULT + PAYWALL -->
+<div id="freeResult" class="screen">
+  <div class="result-inner">
+    <div class="result-header">
+      <div class="result-rule"></div>
+      <p class="result-eyebrow">Your Soulprint</p>
+      <div class="result-rule" style="margin-top:22px"></div>
+    </div>
+    <div class="result-card" id="freeResultCard"></div>
+
+    <div class="seal">
+      <div class="seal-ring">✦</div>
+      <p class="seal-text">Part I of III · The Core</p>
+    </div>
+
+    <!-- PAYWALL -->
+    <div class="paywall">
+      <p class="paywall-badge">✦ Unlock The Full Trilogy</p>
+      <h2 class="paywall-title">You've only seen the surface.<br>Go all the way in.</h2>
+      <p class="paywall-desc">Your free Soulprint shows who you are. The Trilogy reveals who you've been hiding — and who you're becoming.</p>
+
+      <div class="trilogy-items">
+        <div class="trilogy-item">
+          <div class="trilogy-dot">I</div>
+          <div class="trilogy-text">
+            <strong>The Core</strong>
+            <span>Who you are at your foundation ✓ You have this</span>
+          </div>
+        </div>
+        <div class="trilogy-item">
+          <div class="trilogy-dot">II</div>
+          <div class="trilogy-text">
+            <strong>The Shadow</strong>
+            <span>The self you suppress, hide, and haven't met yet</span>
+          </div>
+        </div>
+        <div class="trilogy-item">
+          <div class="trilogy-dot">III</div>
+          <div class="trilogy-text">
+            <strong>The Becoming</strong>
+            <span>Who you are actively turning into right now</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="paywall-price">$77</p>
+      <p class="paywall-orig">$147 separately</p>
+      <a class="btn-unlock" id="unlockBtn" href="#" onclick="handleUnlock(event)">Unlock The Full Trilogy</a>
+      <br>
+      <p class="paywall-note">Instant access · Generated just for you · Keep forever</p>
+    </div>
+
+    <div style="text-align:center;margin-top:32px;">
+      <button class="btn-ghost" onclick="restart()">Start Over</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRILOGY GENERATING -->
+<div id="trilogyGenerating" class="screen">
+  <div class="gen-orb">✦</div>
+  <p class="gen-text" id="trilogyGenText">Unlocking your Shadow...</p>
+</div>
+
+<!-- TRILOGY RESULT -->
+<div id="trilogyResult" class="screen">
+  <div class="result-inner">
+    <div class="trilogy-header">
+      <div class="result-rule"></div>
+      <h1 class="trilogy-logo">The Trilogy</h1>
+      <p class="trilogy-sub">Three Portraits · One Complete Soul</p>
+      <div class="result-rule" style="margin-top:20px"></div>
+    </div>
+
+    <!-- Part I: Core (already generated) -->
+    <div class="trilogy-section">
+      <div class="trilogy-section-header">
+        <div class="trilogy-number">I</div>
+        <div>
+          <p class="trilogy-section-title">The Core</p>
+          <p class="trilogy-section-sub">Who you are at your foundation</p>
+        </div>
+      </div>
+      <div class="result-card" id="trilogyCoreCard"></div>
+    </div>
+
+    <!-- Part II: Shadow -->
+    <div class="trilogy-section">
+      <div class="trilogy-section-header">
+        <div class="trilogy-number" style="color:rgba(160,122,224,0.4)">II</div>
+        <div>
+          <p class="trilogy-section-title" style="color:#a07ae0">The Shadow</p>
+          <p class="trilogy-section-sub">The self you've been hiding</p>
+        </div>
+      </div>
+      <div class="result-card shadow-card" id="shadowCard"></div>
+    </div>
+
+    <!-- Part III: Becoming -->
+    <div class="trilogy-section">
+      <div class="trilogy-section-header">
+        <div class="trilogy-number">III</div>
+        <div>
+          <p class="trilogy-section-title">The Becoming</p>
+          <p class="trilogy-section-sub">Who you are turning into right now</p>
+        </div>
+      </div>
+      <div class="result-card becoming-card" id="becomingCard"></div>
+    </div>
+
+    <div class="seal">
+      <div class="seal-ring">✦</div>
+      <p class="seal-text">Soulprint Trilogy · One of One</p>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-ghost" onclick="restart()">Begin Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q:"What do you keep almost saying — but don't?", p:"The thing that lives just behind your teeth..." },
+  { q:"What would you do on your last completely free Tuesday?", p:"No obligations, no one watching..." },
+  { q:"What do you secretly think you're better at than people know?", p:"The gift you haven't been given permission to claim..." },
+  { q:"What have you outgrown but haven't let yourself leave yet?", p:"A belief, a relationship, a version of yourself..." },
+  { q:"What kind of silence feels like home to you?", p:"Describe it like a place..." },
+  { q:"What do you love that you've never once been able to explain?", p:"Something you feel but can't justify..." },
+  { q:"What are you in the middle of becoming?", p:"Not who you were. Not quite who you will be..." },
+  { q:"What would you want someone to finally understand about you?", p:"The thing that gets lost in translation every time..." },
+  { q:"What's the most honest sentence you could say about your life right now?", p:"No performance. Just truth..." }
+];
+
+const GEN_PHRASES = ["Reading your words...","Finding the shape of you...","Writing what you've never heard...","Seeing you clearly...","Almost there..."];
+const TRILOGY_PHRASES = ["Unlocking your Shadow...","Going deeper...","Finding what you hide...","Seeing who you're becoming...","Writing your Trilogy..."];
+
+// ── CONFIG ── Replace with your real Gumroad link
+const GUMROAD_LINK = "https://gumroad.com/l/soulprint-trilogy";
+const DEMO_MODE = true; // Set to false after connecting real payment
+
+let current = 0, answers = {}, genInterval = null, freeSoulprint = "";
+
+// Particles
+(function(){
+  const c = document.getElementById('particles');
+  for(let i=0;i<26;i++){
+    const d=document.createElement('div'); d.className='particle';
+    const s=Math.random()*3+1;
+    d.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${Math.random()*18+12}s;animation-delay:${Math.random()*8}s;opacity:${Math.random()*0.1+0.04};`;
+    c.appendChild(d);
+  }
+})();
+
+function renderProgress(idx){
+  const bar=document.getElementById('progressBar'); bar.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='prog-dot '+(i<idx?'done':i===idx?'active':'pending');
+    bar.appendChild(d);
+  });
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{ s.classList.remove('active'); s.style.animation='none'; });
+  const el=document.getElementById(id); el.classList.add('active');
+  void el.offsetWidth; el.style.animation='fadeUp 0.8s ease forwards';
+  window.scrollTo(0,0);
+}
+
+function renderQuestion(idx){
+  const q=QUESTIONS[idx];
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('answerBox').placeholder=q.p;
+  document.getElementById('answerBox').value=answers[idx]||'';
+  document.getElementById('qCounter').textContent=`Question ${idx+1} of ${QUESTIONS.length}`;
+  renderProgress(idx);
+  document.getElementById('btnBack').classList.toggle('hidden',idx===0);
+  updateNextBtn();
+  setTimeout(()=>document.getElementById('answerBox').focus(),300);
+}
+
+function updateNextBtn(){
+  const val=document.getElementById('answerBox').value.trim();
+  const btn=document.getElementById('btnNext');
+  btn.classList.toggle('ready',val.length>0);
+  btn.textContent=current===QUESTIONS.length-1?'Reveal My Soulprint →':'Continue →';
+}
+
+function startQuestions(){ current=0; answers={}; showScreen('questions'); renderQuestion(0); }
+function goBack(){ if(current>0){ answers[current]=document.getElementById('answerBox').value; current--; renderQuestion(current); } }
+function goNext(){
+  const val=document.getElementById('answerBox').value.trim(); if(!val) return;
+  answers[current]=val;
+  if(current<QUESTIONS.length-1){ current++; renderQuestion(current); } else { generateFree(); }
+}
+document.addEventListener('keydown',e=>{ if((e.metaKey||e.ctrlKey)&&e.key==='Enter') goNext(); });
+document.getElementById('answerBox').addEventListener('input',updateNextBtn);
+
+function buildQA(){
+  return QUESTIONS.map((q,i)=>`Q${i+1}: ${q.q}\nA: ${answers[i]||"(left blank)"}`).join('\n\n');
+}
+
+async function generateFree(){
+  showScreen('generating');
+  let pi=0; genInterval=setInterval(()=>{ pi=(pi+1)%GEN_PHRASES.length; document.getElementById('genText').textContent=GEN_PHRASES[pi]; },2200);
+
+  const prompt=`You are a poet, psychologist, and mystic. Write a Soulprint — a deeply personal portrait of who this person is at their core.
+
+Use EXACTLY this format with ## section headers:
+
+## The Core of You
+[2-3 paragraphs. Use their specific answers. Feel like a revelation.]
+
+## What You Carry
+[1-2 paragraphs of compassion — not pity.]
+
+## Your Hidden Edge
+[1-2 paragraphs about their quiet power they haven't claimed.]
+
+## What You're Moving Toward
+[1-2 paragraphs. Felt. Like a door opening.]
+
+## The One True Thing
+[One single sentence that makes them stop breathing. Make it irreducibly true.]
+
+Rules: Use "you" throughout. Be SPECIFIC using their actual answers. Write like a poet who understands psychology. No clichés. No "you are enough." 400-500 words total.
+
+Their answers:
+${buildQA()}`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:prompt}] })
+    });
+    const data=await res.json();
+    clearInterval(genInterval);
+    if(data?.content?.[0]?.text){
+      freeSoulprint=data.content[0].text;
+      renderFreeResult(freeSoulprint);
+    } else { showError(); }
+  } catch(e){ clearInterval(genInterval); showError(); }
+}
+
+function renderFreeResult(text){
+  renderSoulprintInto('freeResultCard', text);
+  showScreen('freeResult');
+}
+
+function renderSoulprintInto(cardId, text, shadowMode){
+  const card=document.getElementById(cardId); card.innerHTML='';
+  const lines=text.split('\n').filter(l=>l.trim());
+  lines.forEach(line=>{
+    if(line.startsWith('##')){
+      const p=document.createElement('p'); p.className='section-label';
+      if(shadowMode) p.style.color='#a07ae0';
+      p.textContent=line.replace(/^##\s*/,''); card.appendChild(p);
+    } else {
+      const p=document.createElement('p');
+      p.className='section-body'+(line.startsWith('*')||line.startsWith('"')?' italic':'');
+      p.textContent=line.replace(/^\*|\*$/g,''); card.appendChild(p);
+    }
+  });
+}
+
+function handleUnlock(e){
+  e.preventDefault();
+  if(DEMO_MODE){
+    // In demo mode — generate trilogy directly to show the product works
+    // In production: replace this with redirect to GUMROAD_LINK
+    // then use a webhook or access code to unlock
+    generateTrilogy();
+  } else {
+    window.open(GUMROAD_LINK, '_blank');
+  }
+}
+
+async function generateTrilogy(){
+  showScreen('trilogyGenerating');
+  let pi=0; genInterval=setInterval(()=>{ pi=(pi+1)%TRILOGY_PHRASES.length; document.getElementById('trilogyGenText').textContent=TRILOGY_PHRASES[pi]; },2200);
+
+  const shadowPrompt=`You are a depth psychologist and poet. Write the SHADOW portrait for this person — the self they suppress, hide, disown, and haven't fully met yet.
+
+This is NOT negative. It is the unlived life, the rejected gifts, the parts pushed underground.
+
+Use EXACTLY this format with ## headers:
+
+## What You've Hidden
+[2 paragraphs about what they've pushed down or away — gifts, traits, desires they couldn't claim.]
+
+## The Underground Self
+[2 paragraphs about what lives in their shadow. What they fear they are. What they actually are underneath.]
+
+## The Gift in the Dark
+[1-2 paragraphs about what their shadow is actually offering them. What becomes possible when they stop running.]
+
+## The Shadow Truth
+[One sentence. The thing their shadow would say to them if it could speak.]
+
+Rules: Use "you." Be specific to THEIR answers. Write like a Jungian poet. Never clinical. 300-400 words.
+
+Their answers:
+${buildQA()}`;
+
+  const becomingPrompt=`You are a visionary poet and psychologist. Write the BECOMING portrait — who this person is actively in the process of turning into RIGHT NOW.
+
+This is not who they will be someday. This is who they are mid-transformation into TODAY.
+
+Use EXACTLY this format with ## headers:
+
+## The Shedding
+[1-2 paragraphs about what they are actively leaving behind, releasing, outgrowing right now.]
+
+## The Emerging Form
+[2 paragraphs about the new version taking shape. Specific. Felt. Like watching something be born.]
+
+## What's Already True
+[1-2 paragraphs about the evidence — things in their answers that prove the becoming is already underway.]
+
+## The Becoming Sentence
+[One sentence. Who they will be when they stop being afraid of who they're becoming.]
+
+Rules: Use "you." Pull directly from their answers. Visionary but grounded. 300-400 words.
+
+Their answers:
+${buildQA()}`;
+
+  try {
+    const [shadowRes, becomingRes] = await Promise.all([
+      fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:shadowPrompt}] })
+      }),
+      fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages:[{role:'user',content:becomingPrompt}] })
+      })
+    ]);
+
+    const [shadowData, becomingData] = await Promise.all([shadowRes.json(), becomingRes.json()]);
+    clearInterval(genInterval);
+
+    if(shadowData?.content?.[0]?.text && becomingData?.content?.[0]?.text){
+      // Render all three
+      renderSoulprintInto('trilogyCoreCard', freeSoulprint, false);
+      renderSoulprintInto('shadowCard', shadowData.content[0].text, true);
+      renderSoulprintInto('becomingCard', becomingData.content[0].text, false);
+      showScreen('trilogyResult');
+    } else { showError(); }
+  } catch(e){ clearInterval(genInterval); showError(); }
+}
+
+function showError(){
+  showScreen('freeResult');
+  const err=document.getElementById('errorMsg'); err.style.display='block';
+  setTimeout(()=>err.style.display='none',4000);
+}
+
+function restart(){ current=0; answers={}; freeSoulprint=''; showScreen('landing'); }
+</script>
+</body>
+</html>
